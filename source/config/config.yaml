@@ -1,0 +1,8 @@
+service_name: "rag_project"
+configuration_parameters:
+  - port: 
+  - host: 
+  - debug: 
+  - processing_route: 
+  - metadata_route: 
+  - model_path: 

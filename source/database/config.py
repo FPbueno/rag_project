@@ -1,0 +1,1 @@
+#aqui estará as configurações de conexão com o banco de dados para armazenar os embeddings
