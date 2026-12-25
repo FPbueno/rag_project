@@ -1,8 +1,11 @@
 service_name: "rag_project"
 configuration_parameters:
-  - port: 
-  - host: 
-  - debug: 
-  - processing_route: 
-  - metadata_route: 
-  - model_path: 
+  - port: 5001
+  - host: 0.0.0.0
+  - debug: False
+  - processing_route: /processing
+  - metadata_route: /metadata
+  - pdf_path: "./data/14_habitos_de_desenvolvedores_altamente_produtivos.pdf"
+
+  - system_prompt: |
+      a
