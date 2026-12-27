@@ -6,6 +6,7 @@ configuration_parameters:
   - processing_route: /processing
   - metadata_route: /metadata
   - pdf_path: "./data/14_habitos_de_desenvolvedores_altamente_produtivos.pdf"
+  - txt_path: "./data/14_habitos_de_desenvolvedores_altamente_produtivos.txt"
 
   - system_prompt: |
       a

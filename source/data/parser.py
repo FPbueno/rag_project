@@ -16,6 +16,7 @@ class PDFParser:
     
     def extract_pdf(self):
         with pymupdf.open(self.pdf_path) as doc:
-            for page in doc:
-                text: str = page.get_text()
-                print(text)
+            with open("./data/14_habitos_de_desenvolvedores_altamente_produtivos.txt", "w") as f: 
+                for page in doc:
+                    text: str = page.get_text()
+                    f.write(f"${text}")
