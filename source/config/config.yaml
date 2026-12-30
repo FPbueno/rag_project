@@ -7,6 +7,12 @@ configuration_parameters:
   - metadata_route: /metadata
   - pdf_path: "./data/14_habitos_de_desenvolvedores_altamente_produtivos.pdf"
   - txt_path: "./data/14_habitos_de_desenvolvedores_altamente_produtivos.txt"
+  - model_embeddings: "all-MiniLM-L6-v2"
+  - database_host: "localhost"
+  - database_port: 5432
+  - database_user: "postgres"
+  - database_password: 123
+  - database_name: "postgres"
 
   - system_prompt: |
       a
