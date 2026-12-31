@@ -1,6 +1,7 @@
 import psycopg2
-import os
+from typing import List
 from config.yaml_reader import ConfigReader
+from utils.pgvector import PgVector
 
 config_reader = ConfigReader()
 app_config = config_reader.read_config("./config/config.yaml")
@@ -24,28 +25,28 @@ class Database:
             'password': DATABASE_PASSWORD,
             'database': DATABASE_NAME
         }
-    def connect(self):
         conn = psycopg2.connect(**self.DB_CONFIG)
         conn.autocommit = True
-        cursor = conn.cursor()
-
+        self.cursor = conn.cursor()
+        
+    def connect(self):
         DB_FOR_VECTORS = "ragbook"
 
         try: 
-            cursor.execute(f"CREATE DATABASE {DB_FOR_VECTORS};")
+            self.cursor.execute(f"CREATE DATABASE {DB_FOR_VECTORS};")
         except psycopg2.errors.DuplicateDatabase:
             print (f'Database {DB_FOR_VECTORS} already exists.')
             
         # Create a table for storing vectors
 
         # Enable PG-Vector extension
-        cursor.execute("CREATE EXTENSION IF NOT EXISTS vector;")
+        self.cursor.execute("CREATE EXTENSION IF NOT EXISTS vector;")
 
         # Drop the table if it already exists
-        cursor.execute("DROP TABLE IF EXISTS sentence_embeddings;")
+        self.cursor.execute("DROP TABLE IF EXISTS sentence_embeddings;")
 
         # Create a table called `sentence_embeddings`
-        cursor.execute("""
+        self.cursor.execute("""
             CREATE TABLE IF NOT EXISTS sentence_embeddings (
                 text TEXT NOT NULL,
                 embedding VECTOR(384)  -- all-MiniLM-L6-v2 produces 384-dimensional embeddings
@@ -53,7 +54,7 @@ class Database:
         """)
 
         # Create HNSW index in the table `sentence_embeddings` for efficient similarity search
-        cursor.execute("""
+        self.cursor.execute("""
             CREATE INDEX 
             ON sentence_embeddings 
             USING hnsw (embedding vector_l2_ops) 
@@ -61,16 +62,17 @@ class Database:
         """)    
             
         # Insert sample sentences and their embeddings into the table `sentence_embeddings`
-
+    def insert_embeddings(self, sentences):
+        embeddings = PgVector.create_embeddings(sentences)
         for sentence, embedding in zip(sentences, embeddings):
-                embedding_as_list: List[float] = embedding.tolist()
-                cursor.execute(
-                    "INSERT INTO sentence_embeddings (text, embedding) VALUES (%s, %s::vector)",
-                    (sentence, embedding_as_list)
-                )
-                
-                # Take a sneak peek at the table contents
-        cursor.execute("SELECT text, embedding FROM sentence_embeddings;")
-        rows = cursor.fetchall()
+            embedding_as_list: List[float] = embedding.tolist()
+            self.cursor.execute(
+                "INSERT INTO sentence_embeddings (text, embedding) VALUES (%s, %s::vector)",
+                (sentence, embedding_as_list)
+                    )
+                            
+                            # Take a sneak peek at the table contents
+        self.cursor.execute("SELECT text, embedding FROM sentence_embeddings;")
+        rows = self.cursor.fetchall()
         for row in rows:
             print(row)

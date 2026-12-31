@@ -2,7 +2,6 @@ from typing import List
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 from config.yaml_reader import ConfigReader
-from database.config import Database
 
 config_reader = ConfigReader()
 app_config = config_reader.read_config("./config/config.yaml")
@@ -17,7 +16,7 @@ MODEL_EMBEDDINGS = get_params("model_embeddings")
 class PgVector():
     def __init__(self):
         self.model_embeddings = MODEL_EMBEDDINGS
-    
+        
     def create_embeddings(self, sentences):
         model = SentenceTransformer(self.model_embeddings)
         embeddings = model.encode(sentences)
